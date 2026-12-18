@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
+    <title>ECG Monitoring System</title>
+
+    <!-- Bootstrap -->
+    <link href="css/bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="css/charts.css" rel="stylesheet">
+
+    <!-- HTML5 shim and Respond.js for IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+      <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+      <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="js/jquery-1.12.3.min.js"></script>
+    <script src="js/jquery-ui.min.js"></script>
+    <!-- Include all compiled plugins (below), or include individual files as needed -->
+    <script src="js/bootstrap/bootstrap.min.js"></script>
+
+     <!-- AutoBahn JS Library -->
+    <script src = "js/autobahn.min.js"></script>
+    
+      <!-- D3 JS Library -->
+    <script  src="js/d3.v3.min.js" charset="utf-8"></script>
+   
+   
+    <script src = "js/charts.js"></script>
+    <script src = "js/client.js?v=3"></script>
+  </head>
+  <body>
+
+ <style>
+ .main-block-wamp{
+  margin-top:10px;
+ }
+ div.tooltip {  
+    position: absolute;     
+    text-align: left;     
+    width: 130px;          
+    height: 60px;         
+    padding: 10px;       
+    font: 12px sans-serif;    
+    background: black;
+    color:white; 
+    border: 0px;    
+    border-radius: 8px;     
+    pointer-events: none;     
+}
+ </style>
+  
+
+    
+
+    <div class = "container-fluid">
+           <div class = "row">
+               <div class = "col-xs-12 col-md-12 col-lg-12"> 
+                     <h1><p class="text-center" style = "">ECG Remote Monitoring System </p> </h1>
+               </div>
+           </div>
+
+           <div class = "row main-block-wamp" >
+              <div class = "col-xs-3 col-sm-2 col-md-2 col-lg-2 col-md-offset-4">
+                  <p class="text-justify" style = "font-size:16px; padding:5px;"><strong>Devices List </strong></p> 
+              </div>
+              <div class = "col-xs-9 col-sm-10 col-md-2 col-lg-2">
+                  <select id = "device-resources" class="form-control">
+                    <option value = "0"> Choose Device </option>
+                 </select> 
+              </div>
+
+              <div class="clearfix visible-xs-block visible-md-block visible-lg-block"></div>
+           </div>
+           
+           <div class = "row main-block-wamp">
+             <div class = "buttons">
+                <div class = "col-xs-4 col-md-1 col-lg-1 col-md-offset-5">
+                    <button class = "switchon-bt btn btn-default" id = "switchon-bt"  disabled = true> Switch On</button> 
+                </div>
+                 <div class = "col-xs-4 col-md-1 col-lg-1">
+                    <button class = "start-bt btn btn-default"  disabled = true> Start</button>
+                </div>
+                <div class = "col-xs-4 col-md-1 col-lg-1">
+                    <button class = "switchoff-bt btn btn-default"  disabled = true> Switch Off</button> 
+                </div>
+              </div>
+           </div>
+           <div class = "row main-block-wamp"> 
+                <div class = "col-xs-12 col-md-6 col-lg-6 col-md-offset-2">
+                    <p class="text-left">  <span class = "message" style = "font-size:16px; padding-top:10px; font-weight:bold;display:none;"> </span>  </p>
+                </div>
+           </div>
+           <div class = "row main-block-wamp">
+                <div class = "col-xs-12 col-md-2 col-lg-2 col-md-offset-2 col-lg-offset-2">
+                    <strong>Sampling Frequency : </strong>  <span id = "fs"> </span> 
+                </div>
+                 <div class = "col-xs-12 col-md-2 col-lg-3">
+                    <strong>Device Switch On Time :</strong>  <span id = "switchontime"> </span> 
+                </div>
+                <div class = "col-xs-12 col-md-2 col-lg-2">
+                    <strong>Elapsed Time (HH:MM:SS) :</strong>  <span id = "elapsedtime"> </span> 
+                </div>
+                <div class = "col-xs-12 col-md-2 col-lg-2">
+                    <strong>Device # :</strong>  <span id = "deviceserial"> </span> 
+                </div>
+           </div>
+
+           <div class = "row main-block-wamp">
+                <div class = "col-xs-12 col-md-12 col-lg-12"> 
+                    <h3> <p class="text-center" style = ""><strong> ECG LEAD 1 </strong> </p> </h3>
+               </div>
+           </div>
+
+           <div class = "row">
+               <div class = "col-xs-12 col-sm-12 col-md-10 col-md-offset-1">
+                 <svg id = "ecg_signal_ch1" viewBox="0 0 1150 250" preserveAspectRatio="xMidYMid">
+                 </svg>
+               </div>
+           </div>
+
+           <div class = "row main-block-wamp">
+                <div class = "col-xs-12 col-md-10 col-lg-12"> 
+                    <h3> <p class="text-center" style = ""><strong>ECG LEAD 2 </strong> </p> </h3>
+               </div>
+           </div>
+
+            <div class = "row">
+               <div class = "col-xs-12 col-sm-12 col-md-10 col-md-offset-1">
+                 <svg id = "ecg_signal_ch2" viewBox="0 0 1150 250" preserveAspectRatio="xMidYMid">
+                 </svg>
+               </div>
+           </div>
+
+           <div class = "row main-block-wamp">
+                <div class = "col-xs-12 col-md-12 col-lg-12"> 
+                    <h3> <p class="text-center" style = ""><strong>Tachogram (RR Interval Signal) </strong> </p> </h3>
+               </div>
+           </div>
+
+           <div class = "row">
+               <div class = "col-xs-12 col-sm-12 col-md-10 col-md-offset-1">
+                 <div id = "rr_interval_signal">
+                 </div>
+               </div>
+           </div>
+
+           <div class = "row main-block-wamp">
+              <div class = "col-xs-6 col-sm-6 col-xs-offset-3 col-sm-offset-3 col-md-5 col-lg-5 col-md-offset-1 col-lg-offset-1">
+                 <h3> <p class="text-center" style = ""><strong> Poincare Plot </strong></p> </h3>
+                 <div id  = "poincare_plot"> </div>
+              </div>
+             <div class = "col-xs-12 col-sm-12 col-md-5 col-lg-5">
+               <h3> <p class="text-center" style = "padding-bottom:10px;"><strong>Heart Rate Variability Features </strong></p> </h3>
+               <div class="table-responsive">
+                  <table class="table">
+                        <tr>
+                          <th> <strong>Feature  </strong></th>
+                          <th> <strong>Value  </strong></th>
+                        </tr>
+                        <tr>
+                          <td><strong>Mean </strong> </td>
+                          <td>  <span id = "hrvfeature-mean"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Standard Deviation  </strong> </td>
+                          <td>  <span id = "hrvfeature-sd"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Ratio of Powers (LF/HF)</strong> </td>
+                          <td>  <span id = "hrvfeature-lfhf"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Spectral entropy </strong> </td>
+                          <td>  <span id = "hrvfeature-spentr"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Dominant Frequency </strong> </td>
+                          <td>  <span id = "hrvfeature-df"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Standard Deviation (Nearest RR Intervals) </strong> </td>
+                          <td>  <span id = "hrvfeature-sdnn"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>Root Mean Square (Standard Deviation)</strong> </td>
+                          <td>  <span id = "hrvfeature-rmssd"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>SD1 </strong> </td>
+                          <td>  <span id = "hrvfeature-sd1"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>SD2 </strong> </td>
+                          <td>  <span id = "hrvfeature-sd2"> </span> </td>
+                        </tr>
+                        <tr>
+                          <td><strong>SD1/SD2 </strong> </td>
+                          <td>  <span id = "hrvfeature-sd1sd2"> </span> </td>
+                        </tr>
+                   </table>
+              </div>
+            </div>
+          </div>
+
+    </div>
+
+  </body>
+</html>

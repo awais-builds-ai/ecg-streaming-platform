@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+	
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>Graph Test</title>
+
+		<!-- jQuery Library -->
+		<script language="javascript" type="text/javascript" src="js/jquery-1.12.3.min.js"></script>
+		<script language="javascript" type="text/javascript" src="js/jquery-ui.min.js"></script>
+
+		<!-- AutoBahn JS Library -->
+		<script language="javascript" type="text/javascript" src = "js/autobahn.min.jgz"></script>
+		
+	    <!-- D3 JS Library -->
+		<script src="js/d3.v3.min.js" charset="utf-8"></script>
+		<script src = "js/charts.js"> </script>
+		<script src="http://labratrevenge.com/d3-tip/javascripts/d3.tip.v0.6.3.js"></script>
+
+		<script> AUTOBAHN_DEBUG = true; </script>
+
+	</head>
+    
+    <style>
+.axis path {
+    fill: none;
+    stroke: #555555;
+    shape-rendering: auto;
+}
+	
+.line {
+    fill: none;
+    stroke: red;
+    stroke-width: 2px;
+}
+
+.grid .tick {
+	stroke: lightgrey;
+	opacity: 0.3;
+}
+.grid path {
+      stroke-width: 0px;
+}
+.graph .axis .tick line {
+            stroke: black;
+}
+.graph .axis .tick text {
+        fill: black;
+        font-size: 0.7em;
+ }
+
+.graph .axis .domain {
+        fill: none;
+        stroke: black;
+ }
+ .label-line{
+ 	stroke-width:2px;
+ 	fill:none;
+ 	stroke:green;
+ }
+
+ .xlabel, .ylabel{
+    font-size:14px;
+    font-weight:bold;
+ }
+ 
+ .hrvline{
+ 	stroke-width:2px;
+ 	stroke:blue;
+ }
+ #rr_interval_signal{
+ 	width:1200px;
+ 	height:300px;
+ 	margin-top:40px;
+ }
+
+
+    </style>
+
+	<body>
+
+	<div class = "graph">
+		<div id = "rr_interval_signal">
+        </div>
+	</div>
+	</body>
+
+	<script language="javascript" type="text/javascript">
+
+	 $(function(){
+
+	 		
+	 		function renderRRIntervalGraph(minX,maxX,minY,maxY,w,h, graphId, windowSize, data){
+
+		var margin = {top: 10, right: 10, bottom: 20, left: 40};
+		var width = w - margin.left - margin.right;
+		var height = h - margin.top - margin.bottom;
+
+		var x = d3.scale.linear()
+    			  .domain([minX, maxX])
+    	          .range([0, width]);
+
+    	var y = d3.scale.linear()
+		 		  .domain([minY,maxY])
+		    	  .range([height, 0]);
+
+		var line = d3.svg.line()
+						 .interpolate("basis")
+	       				 .x(function(d, i) { return x(d.index); })
+	       		    	 .y(function(d, i) { return y(d.value); });
+
+
+	    var chX = 40;
+	    var chY = 10;
+	  
+	    var graph =  d3.select("#" + graphId).append("svg")
+                     .attr("id",graphId)      
+                   .attr("width", width + margin.left + margin.right)
+                   .attr("height", height + margin.top + margin.bottom)
+                   .append("g")
+                   .attr("transform", "translate(" + chX + "," + chY + ")")
+
+                 graph.append("defs").append("clipPath")
+                   .attr("id", "clip")
+                     .append("rect")
+                     .attr("transform","translate(10,0)")
+                     .attr("width", width)
+                     .attr("height", height);
+
+                   graph.append("rect")
+                   .attr("width", width )
+                   .attr("height", height )
+                   .attr("transform","translate(10,0)")
+                   .style("fill", "none")
+                   .style("pointer-events", "all");
+
+          var drag = d3.behavior.drag()
+					    .on("drag", dragged)
+
+				var xaxis = graph.append("g")
+					    .attr("class", "x axis")
+					    .attr("transform", "translate(10," + (height + 10) + ")")
+					    .call(d3.svg.axis().scale(x).orient("bottom").ticks(10)); 
+
+	  			x.domain([0,windowSize]);
+
+			    graph.append("g")
+			       		.attr("class", "grid")
+			       		.attr("transform", "translate(10," + height + ")")
+			       		.call(d3.svg.axis().scale(x).orient("bottom").ticks(10)
+				            .tickSize(-height, 0, 0)
+				            .tickFormat("")
+			        	)
+
+		        graph.append("text")
+		         	 	  .attr("class","xlabel")
+				       	  .attr("transform", "translate(" + (width / 2) + " ," + (height + margin.bottom + 25) + ")")
+				       	  .style("text-anchor", "middle")
+				          .text("RR Intervals (i = 1,2,...n)");
+
+				graph.append("g")
+					    .attr("class", "y axis")
+					    .call(d3.svg.axis().scale(y).orient("left").ticks(5));
+
+
+		 		graph.append("g")            
+				       .attr("class", "grid")
+			           .attr("transform", "translate(10,0)")
+			           .call(d3.svg.axis().scale(y).orient("left").ticks(5)
+			            .tickSize(-width, 0, 0)
+			            .tickFormat("")
+			           )
+
+			   var container = graph.append("g")
+	                                 .attr("clip-path", "url(#clip)")
+	                                 .append("g");
+
+			    graph.call(drag);
+								 
+
+				var path = container.append("g")
+				            .attr("clip-path", "url(#clip)")
+				            .append("path")
+				            .data([data])
+				            .attr("class", "line")
+				            .style("stroke","red")
+				            .attr("d", line);
+
+				 var pvcMarkers =  container.append("g")
+				   					    .attr("clip-path", "url(#clip)")
+				    				    .attr("class","pvcEventMarker")
+
+				return [x,y,line,graph,path,xaxis,pvcMarkers];
+		}
+
+		var scroll = false;
+
+		function dragged(d,i) {
+		   
+		   if(minXRR != 0 || rrIndex > rrSamples){
+
+		   	 scroll = true;
+		     minXRR = minXRR - d3.event.dx;
+		     maxXRR = maxXRR - d3.event.dx;
+
+		     if(minXRR < 0){
+		   	  minXRR = 0;
+		   	  maxXRR = rrSamples;
+		   	 
+		     }
+
+			   if(maxXRR > rrIndex){
+			   	  maxXRR = rrIndex;
+			   	  minXRR = rrIndex - rrSamples + 1;
+			   	  scroll = false;
+			   }
+
+			   minY = d3.min(dataRR.slice(minXRR,maxXRR), function(d){ return d.value;});
+		       maxY = d3.max(dataRR.slice(minXRR,maxXRR), function(d){ return d.value;});
+
+	           changeYdomain(yRR,minY - 0.1,maxY + 0.1)
+
+			   xRR.domain([minXRR, maxXRR]);
+			   animateXAxis(rrXAxis,xRR,0);
+			   animateYAxis(graphRR,yRR,0);
+			   animateLine2(pathRR,lineRR,0);
+			   drawPvcMarkers()
+		   }   
+		}
+
+		function drawPvcMarkers(){
+
+
+            pvcMarkerRR.selectAll("line.label-line").remove();
+            pvcMarkerRR.selectAll(".labels")
+                       .data(pvcEvents)
+                       .enter()
+                       .append("line")
+                       .attr("x1", marker.x1)
+                       .attr("y1", marker.y1)
+                       .attr("x2", marker.x2)
+                       .attr("y2", marker.y2)
+                       .attr("class","label-line")
+		}
+
+
+			gwidth = 1100;
+			gheight = 200;
+			dataRR = [];
+			minYRR = 0.1;
+			maxYRR = 0.9;
+			minXRR = 0;
+		    rrSamples = 300;
+			maxXRR = rrSamples;
+			pvcEvents = [];
+
+		    ret = renderRRIntervalGraph(0,rrSamples,minYRR,maxYRR,gwidth,gheight,'rr_interval_signal',rrSamples, dataRR);
+		    var xRR = ret[0],yRR = ret[1],lineRR = ret[2],graphRR = ret[3],pathRR = ret[4], rrXAxis = ret[5], pvcMarkerRR = ret[6];
+
+	     var marker = {
+	            'x1': (function(d){ return xRR(d.index);}),
+	            'y1': (function(d){ return yRR(minYRR - 0.1);}),
+	            'x2': (function(d){ return xRR(d.index);}),
+	            'y2': (function(d){ return yRR(maxYRR + 0.1);})
+            }
+
+
+		    var rrIndex = -1;
+		    var startWinIndexRR = -1;
+		    var pvcCount = 0;
+		    function addPoint(){
+		    	
+		    	rrIndex = rrIndex + 1;
+		    	gen  = Math.random() * 2;
+		    	value = {index:rrIndex,value:gen};
+	    	    dataRR.push(value);
+
+	    	    
+	    	    if(gen >= 0.5 && gen <= 0.7){
+	    	    	pvcCount++;
+	    	    	pvcEvents.push({counter:pvcCount,index:rrIndex,value:gen});
+	    	    	//console.log("PVC Event : " + pvcCount);
+	    	    }
+
+		    	var winDataRR = dataRR;
+                if (rrIndex > rrSamples){
+                  
+                    if(!scroll){
+                    	
+                    	minXRR = rrIndex - rrSamples - 1;
+	                    maxXRR = rrIndex;
+
+	                    xRR.domain([minXRR, maxXRR]);  
+	                    animateXAxis(rrXAxis,xRR,0);
+
+	                    startWinIndexRR ++;
+	                    winDataRR = dataRR.slice(startWinIndexRR);
+                    }
+                    
+                  //console.log(winDataRR.length);
+                 }
+
+                 if(!scroll){
+                   	minYRR = d3.min(winDataRR, function(d){ return d.value;});
+	                  maxYRR = d3.max(winDataRR, function(d){ return d.value;});
+
+             	      changeYdomain(yRR,minYRR - 0.1,maxYRR + 0.1)
+
+             	      animateLine2(pathRR,lineRR,0);
+                    animateYAxis(graphRR,yRR,0);
+
+                    drawPvcMarkers();
+	    	        
+                 }
+
+	            
+	    	   	
+			    	
+		    	 console.log("RR Interval # " + rrIndex + " -- Value : " + gen);
+		   }
+			
+			setInterval(addPoint,1000);
+
+
+      });
+
+	</script>
+
+</html>

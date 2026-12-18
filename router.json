@@ -1,0 +1,182 @@
+{
+  "version": 2,
+  "workers": [
+    {
+      "type": "router",
+      "options": {
+        "pythonpath": [
+          ".."
+        ]
+      },
+      "realms": [
+        {
+          "name": "wamp-hrv",
+          "roles": [
+            {
+              "name": "backend",
+              "permissions": [
+                {
+                  "uri": "com.",
+                  "match": "prefix",
+                  "allow": {
+                    "call": true,
+                    "register": true,
+                    "publish": true,
+                    "subscribe": true
+                  }
+                }
+              ]
+            },
+            {
+              "name": "anonymous",
+              "permissions": [
+                {
+                  "uri": "com.",
+                  "match": "prefix",
+                  "allow": {
+                    "subscribe": true
+                  }
+                },
+                {
+                  "uri": "com.ecg.devices.list",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                },
+                {
+                  "uri": "com.ecg.switch.on.device",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                },
+                {
+                  "uri": "com.ecg.switch.off.device",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                },
+                {
+                  "uri": "com.ecg.start.device",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                },
+                {
+                  "uri": "com.component.device.parameters",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                },
+                {
+                  "uri": "com.component.device.session.data",
+                  "match": "exact",
+                  "allow": {
+                    "call": true
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "components": [
+        {
+          "type": "class",
+          "classname": "controllernode.ControllerSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "beaconnode.BeaconSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "compressionnode.CompressionSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "devicenode.DeviceSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "filternode.FilterSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "hrvfeaturesnode.HrvSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "pvceventsnode.PvcSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "rpeakdetectornode.PeakSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "rrintervalsignalnode.IntervalSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        },
+        {
+          "type": "class",
+          "classname": "sessionmanagernode.SnapshotSession",
+          "realm": "wamp-hrv",
+          "role": "backend"
+        }
+      ],
+      "transports": [
+        {
+          "type": "web",
+          "endpoint": {
+            "type": "tcp",
+            "interface": "127.0.0.1",
+            "port": 9000
+          },
+          "paths": {
+            "/": {
+              "type": "static",
+              "directory": "../web",
+              "options": {
+                "enable_directory_listing": false
+              }
+            },
+            "ws": {
+              "type": "websocket",
+              "serializers": [
+                "json"
+              ],
+              "options": {
+                "allowed_origins": [
+                  "http://127.0.0.1:9000",
+                  "http://localhost:9000"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
