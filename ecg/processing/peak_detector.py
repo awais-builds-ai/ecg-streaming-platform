@@ -1,6 +1,6 @@
 from biosppy.signals import ecg
 
-from pipeline import (
+from ecg.pipeline import (
     CHUNK_SIZE,
     FILTERED,
     PEAKS,
@@ -8,7 +8,7 @@ from pipeline import (
     ComponentSession,
     Processor,
 )
-from RingBuffer import RingBuffer
+from ecg.processing.ring_buffer import RingBuffer
 
 
 class PeakDetector(Processor):

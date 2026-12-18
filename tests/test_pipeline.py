@@ -6,12 +6,12 @@ import numpy as np
 from twisted.internet.defer import Deferred, fail, succeed
 from twisted.trial import unittest
 
-from compressionnode import CompressionSession
-from controllernode import ControllerSession
-from devicenode import Replay
-from pipeline import CLIENT_TOPICS, RAW
-from pvceventsnode import PvcEvents
-from sessionmanagernode import WINDOW, Snapshot
+from ecg.control.controller import ControllerSession
+from ecg.control.device import Replay
+from ecg.control.session_manager import WINDOW, Snapshot
+from ecg.pipeline import CLIENT_TOPICS, RAW
+from ecg.processing.compression import CompressionSession
+from ecg.processing.pvc_events import PvcEvents
 
 
 class LifecycleTests(unittest.TestCase):
@@ -19,7 +19,7 @@ class LifecycleTests(unittest.TestCase):
         self.controller = ControllerSession()
         self.controller.register = Mock(return_value=succeed(None))
         self.controller.publish = Mock()
-        with patch("controllernode.recordings", return_value={"1": None}):
+        with patch("ecg.control.controller.recordings", return_value={"1": None}):
             self.successResultOf(self.controller.onJoin(None))
         self.controller.components = {"a", "b"}
         self.links = [f"{topic}.1" for topic in CLIENT_TOPICS]

@@ -6,8 +6,8 @@ if [ -x .runtime/bin/crossbar ]; then
 fi
 export PATH PYTHONUNBUFFERED=1 MPLCONFIGDIR="$PWD/.crossbar/matplotlib"
 mkdir -p .crossbar
-cp router.json .crossbar/config.json
+cp config/router.json .crossbar/config.json
 if [ ! -d data/ecg ]; then
-    python3 generate_demo.py
+    python3 -m scripts.generate_demo
 fi
 exec crossbar start --cbdir .crossbar

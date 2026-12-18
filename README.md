@@ -20,7 +20,7 @@ Open [the dashboard](http://127.0.0.1:9000/) once Crossbar reports that the node
 
 ![Device 3 changes from switched off to connected and then streaming](docs/images/device-start.gif)
 
-[The launcher](launch.sh) generates five minutes of data per device if the input directory is absent. It copies [the router configuration](router.json) into the ignored `.crossbar/` directory and starts the web server and all ten Python components. The browser connects to `ws://127.0.0.1:9000/ws` in the `wamp-hrv` realm.
+[The launcher](launch.sh) generates five minutes of data per device if the input directory is absent. It copies [the router configuration](config/router.json) into the ignored `.crossbar/` directory and starts the web server and all ten Python components. The browser connects to `ws://127.0.0.1:9000/ws` in the `wamp-hrv` realm.
 
 ## Distributed architecture
 
@@ -62,19 +62,19 @@ The router and processing components share an event loop. Slow computations can 
 
 ## Verify the pipeline
 
-Run the [unit tests](test_pipeline.py) without a router to check concurrent starts, failed subscriptions, rollback, shutdown, and signal handling.
+Run the [unit tests](tests/test_pipeline.py) without a router to check concurrent starts, failed subscriptions, rollback, shutdown, and signal handling.
 
 ```sh
-.runtime/bin/python -m unittest -v test_pipeline
+.runtime/bin/python -m unittest -v tests.test_pipeline
 ```
 
 With the server running and a synthetic device free, run the integration test in another terminal.
 
 ```sh
-.runtime/bin/python smoke_test.py
+.runtime/bin/python -m tests.smoke_test
 ```
 
-[The smoke test](smoke_test.py) loads the dashboard, selects an idle device, subscribes through WAMP, and checks compressed ECG, R-peaks, RR timing, finite HRV values, and session retrieval. It switches the device off afterward. For device 1, the generator targets 63 beats per minute. A measured interval of 0.953 seconds matches the expected 60/63 seconds within the test tolerance.
+[The smoke test](tests/smoke_test.py) loads the dashboard, selects an idle device, subscribes through WAMP, and checks compressed ECG, R-peaks, RR timing, finite HRV values, and session retrieval. It switches the device off afterward. For device 1, the generator targets 63 beats per minute. A measured interval of 0.953 seconds matches the expected 60/63 seconds within the test tolerance.
 
 | Symptom | First check |
 | --- | --- |
@@ -84,17 +84,19 @@ With the server running and a synthetic device free, run the integration test in
 
 ## Source guide
 
+The [control package](ecg/control/) manages playback and session state. The [processing package](ecg/processing/) transforms the signal and computes features. The [browser workers](web/workers/) receive streams for the dashboard. Local utilities live in [scripts](scripts/), and [tests](tests/) contains both the unit suite and the live smoke test.
+
 | Area | Implementation |
 | --- | --- |
-| WAMP topics and subscription lifecycle | [Shared pipeline](pipeline.py) |
-| Device lifecycle and timing | [Controller](controllernode.py), [beacon](beaconnode.py), [device](devicenode.py) |
-| Signal processing | [Wavelet compression](compressionnode.py), [pass-through filter](filternode.py), [BioSPPy peak detection](rpeakdetectornode.py) |
-| Feature computation | [RR intervals](rrintervalsignalnode.py), [HRV](hrvfeaturesnode.py), [premature ventricular contraction flags](pvceventsnode.py) |
-| Client and state | [Session manager](sessionmanagernode.py), [dashboard](web/index.html), [browser client](web/js/client.js) |
+| WAMP topics and subscription lifecycle | [Shared pipeline](ecg/pipeline.py) |
+| Device lifecycle and timing | [Controller](ecg/control/controller.py), [beacon](ecg/control/beacon.py), [device](ecg/control/device.py) |
+| Signal processing | [Wavelet compression](ecg/processing/compression.py), [pass-through filter](ecg/processing/filter.py), [BioSPPy peak detection](ecg/processing/peak_detector.py) |
+| Feature computation | [RR intervals](ecg/processing/rr_intervals.py), [HRV](ecg/processing/hrv_features.py), [premature ventricular contraction flags](ecg/processing/pvc_events.py) |
+| Client and state | [Session manager](ecg/control/session_manager.py), [dashboard](web/index.html), [browser client](web/js/client.js) |
 
 ## Data and limitations
 
-[The generator](generate_demo.py) writes `data/ecg/1.txt` through `5.txt`. Each file contains 76,800 rows of whitespace-separated integers in the order `sample_index channel_1 channel_2`. It refuses to overwrite existing files. To compare six BioSPPy detectors on the first synthetic recording, run `.runtime/bin/python benchmarking.py 1 --sample-rate 256`. The [benchmark](benchmarking.py) reports peak and interval counts. It also reports the reference interval count if an annotation file exists locally. Matching counts alone cannot establish detection accuracy.
+[The generator](scripts/generate_demo.py) writes `data/ecg/1.txt` through `5.txt`. Each file contains 76,800 rows of whitespace-separated integers in the order `sample_index channel_1 channel_2`. It refuses to overwrite existing files. To compare six BioSPPy detectors on the first synthetic recording, run `.runtime/bin/python -m scripts.benchmarking 1 --sample-rate 256`. The [benchmark](scripts/benchmarking.py) reports peak and interval counts. It also reports the reference interval count if an annotation file exists locally. Matching counts alone cannot establish detection accuracy.
 
 The recordings shown above are synthetic. The feature calculations and event flags have not been clinically validated. Use the demo for software experiments only.
 

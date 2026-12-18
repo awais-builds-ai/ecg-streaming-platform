@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pipeline import INTERVALS, PEAKS, SAMPLE_RATE, ComponentSession, Processor
+from ecg.pipeline import INTERVALS, PEAKS, SAMPLE_RATE, ComponentSession, Processor
 
 
 class Intervals(Processor):

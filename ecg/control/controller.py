@@ -7,7 +7,7 @@ from autobahn.wamp.exception import ApplicationError
 from twisted.internet.defer import DeferredLock, inlineCallbacks
 from twisted.logger import Logger
 
-from pipeline import ANNOUNCE, BEACON, CLIENT_TOPICS, SNAPSHOT, recordings
+from ecg.pipeline import ANNOUNCE, BEACON, CLIENT_TOPICS, SNAPSHOT, recordings
 
 
 @dataclass

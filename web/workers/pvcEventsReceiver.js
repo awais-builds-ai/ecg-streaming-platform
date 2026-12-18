@@ -1,5 +1,5 @@
 
-self.importScripts('js/autobahn.min.js');
+self.importScripts('../js/autobahn.min.js');
 
 self.onmessage = function(msg){
 

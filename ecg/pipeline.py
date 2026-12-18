@@ -7,7 +7,7 @@ from twisted.internet.defer import DeferredList, inlineCallbacks
 
 SAMPLE_RATE = 256
 CHUNK_SIZE = 10
-DATA_DIR = Path(__file__).resolve().parent / "data" / "ecg"
+DATA_DIR = Path(__file__).resolve().parents[1] / "data" / "ecg"
 BEACON = "com.ecg.client.beacon"
 ANNOUNCE = "com.component.active.notification"
 SNAPSHOT = "com.component.device.session.data"

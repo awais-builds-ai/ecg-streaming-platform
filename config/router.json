@@ -87,61 +87,61 @@
       "components": [
         {
           "type": "class",
-          "classname": "controllernode.ControllerSession",
+          "classname": "ecg.control.controller.ControllerSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "beaconnode.BeaconSession",
+          "classname": "ecg.control.beacon.BeaconSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "compressionnode.CompressionSession",
+          "classname": "ecg.processing.compression.CompressionSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "devicenode.DeviceSession",
+          "classname": "ecg.control.device.DeviceSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "filternode.FilterSession",
+          "classname": "ecg.processing.filter.FilterSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "hrvfeaturesnode.HrvSession",
+          "classname": "ecg.processing.hrv_features.HrvSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "pvceventsnode.PvcSession",
+          "classname": "ecg.processing.pvc_events.PvcSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "rpeakdetectornode.PeakSession",
+          "classname": "ecg.processing.peak_detector.PeakSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "rrintervalsignalnode.IntervalSession",
+          "classname": "ecg.processing.rr_intervals.IntervalSession",
           "realm": "wamp-hrv",
           "role": "backend"
         },
         {
           "type": "class",
-          "classname": "sessionmanagernode.SnapshotSession",
+          "classname": "ecg.control.session_manager.SnapshotSession",
           "realm": "wamp-hrv",
           "role": "backend"
         }

@@ -723,7 +723,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w6) == "undefined"){
-                        w6 = new Worker("ecgReceiver.js");
+                        w6 = new Worker("workers/ecgReceiver.js");
                     }
 
                     w6.postMessage([wsuri,link]);
@@ -749,7 +749,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w1) == "undefined"){
-                        w1 = new Worker("beaconReceiver.js");
+                        w1 = new Worker("workers/beaconReceiver.js");
                     }
 
                     w1.postMessage([wsuri,link]);
@@ -774,7 +774,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w2) == "undefined"){
-                        w2 = new Worker("metaDataReceiver.js");
+                        w2 = new Worker("workers/metaDataReceiver.js");
                     }
 
                     w2.postMessage([wsuri,link,device]);
@@ -799,7 +799,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w5) == "undefined"){
-                        w5 = new Worker("tachographReceiver.js");
+                        w5 = new Worker("workers/tachographReceiver.js");
                     }
 
                     w5.postMessage([wsuri,link]);
@@ -842,7 +842,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w3) == "undefined"){
-                        w3 = new Worker("pvcEventsReceiver.js");
+                        w3 = new Worker("workers/pvcEventsReceiver.js");
                     }
 
                     w3.postMessage([wsuri,link]);
@@ -860,7 +860,7 @@ $(function(){
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w4) == "undefined"){
-                        w4 = new Worker("hrvFeaturesReceiver.js");
+                        w4 = new Worker("workers/hrvFeaturesReceiver.js");
                     }
 
                     w4.postMessage([wsuri,link]);

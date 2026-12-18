@@ -1,4 +1,4 @@
-from pipeline import FILTERED, RAW, ComponentSession, Processor
+from ecg.pipeline import FILTERED, RAW, ComponentSession, Processor
 
 
 class PassThrough(Processor):

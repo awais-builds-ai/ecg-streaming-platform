@@ -3,7 +3,7 @@ from datetime import datetime
 import numpy as np
 from autobahn.twisted.wamp import ApplicationRunner
 
-from pipeline import (
+from ecg.pipeline import (
     BEACON,
     CHUNK_SIZE,
     RAW,

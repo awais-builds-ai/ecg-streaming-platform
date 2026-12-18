@@ -4,7 +4,7 @@ from autobahn.twisted.wamp import ApplicationRunner, ApplicationSession
 from twisted.internet.defer import inlineCallbacks
 from twisted.internet.task import LoopingCall
 
-from pipeline import ANNOUNCE, BEACON, CHUNK_SIZE, SAMPLE_RATE
+from ecg.pipeline import ANNOUNCE, BEACON, CHUNK_SIZE, SAMPLE_RATE
 
 
 class BeaconSession(ApplicationSession):

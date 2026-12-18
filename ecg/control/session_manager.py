@@ -1,6 +1,6 @@
 from collections import deque
 
-from pipeline import (
+from ecg.pipeline import (
     CHUNK_SIZE,
     DISPLAY,
     FEATURES,

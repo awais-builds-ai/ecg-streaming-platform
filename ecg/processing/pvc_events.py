@@ -1,6 +1,6 @@
 from collections import deque
 
-from pipeline import INTERVALS, PVC, ComponentSession, Processor
+from ecg.pipeline import INTERVALS, PVC, ComponentSession, Processor
 
 
 def flagged(first, middle, last):

@@ -1,7 +1,7 @@
 import numpy as np
 import scipy as sp
 
-from pipeline import FEATURES, INTERVALS, ComponentSession, Processor
+from ecg.pipeline import FEATURES, INTERVALS, ComponentSession, Processor
 
 
 def compute_features(t_rr, x_rr, psd_method="Lomb", interpolate="linear"):

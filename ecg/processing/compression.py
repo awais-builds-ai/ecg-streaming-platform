@@ -1,6 +1,6 @@
 import pywt
 
-from pipeline import DISPLAY, RAW, ComponentSession, Processor
+from ecg.pipeline import DISPLAY, RAW, ComponentSession, Processor
 
 
 def compress(samples):

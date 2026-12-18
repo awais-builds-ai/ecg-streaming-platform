@@ -29,7 +29,7 @@ def main():
     args = parser.parse_args()
     if args.sample_rate <= 0:
         parser.error("Sample rate must be positive")
-    data = Path(__file__).resolve().parent / "data"
+    data = Path(__file__).resolve().parents[1] / "data"
     path = data / "ecg" / f"{args.record}.txt"
     reference = data / "ecg.rr" / f"{args.record}.rr.txt"
     if not path.is_file():

@@ -3,7 +3,7 @@
 from math import exp, sin, tau
 from pathlib import Path
 
-from pipeline import SAMPLE_RATE
+from ecg.pipeline import SAMPLE_RATE
 
 
 def generate(folder: Path):

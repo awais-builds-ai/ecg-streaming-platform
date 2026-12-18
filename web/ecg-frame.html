@@ -153,7 +153,7 @@
                 if(typeof(Worker) !== "undefined"){
 
                     if(typeof(w1) == "undefined"){
-                        w1 = new Worker("beaconReceiver.js");
+                        w1 = new Worker("workers/beaconReceiver.js");
                     }
 
                     w1.postMessage([wsuri,link]);
